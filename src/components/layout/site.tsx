@@ -12,7 +12,7 @@ export async function Brand(){
 }
 export async function SiteHeader({section}:{section?:string}){
   const [t,profile]=await Promise.all([getTranslations(),currentProfile()]);
-  const links=[['/', 'home'],['/library','library'],['/#categories','categories'],['/#about','about']];
+  const links=[['/', 'home'],['/library','library'],['/bible','bible'],['/#categories','categories'],['/#about','about']];
   return <header className="site-header"><div className="container header-inner"><Brand/>
     <nav className="desktop-navigation" aria-label={t('menu')}>{links.map(([url,label])=><Link key={label} href={url} aria-current={section===label?'page':undefined}>{t(label)}</Link>)}</nav>
     <div className="header-actions"><LocaleToggle/><ThemeToggle/><span className="header-divider"/>
@@ -23,5 +23,5 @@ export async function SiteHeader({section}:{section?:string}){
 }
 export async function SiteFooter(){
   const [t,contact]=await Promise.all([getTranslations(),publicContact()]);
-  return <footer className="site-footer"><div className="container footer-grid"><div><Brand/><p>{t('tagline')}</p></div><div><h2>{t('library')}</h2><Link href="/library"><LibraryBig size={16}/>{t('exploreLibrary')}</Link><Link href="/login"><LogIn size={16}/>{t('studentLogin')}</Link></div><div><h2>{t('contact')}</h2>{contact?<a href={'mailto:'+contact}>{contact}</a>:<p>{t('contactPlaceholder')}</p>}</div></div><div className="container footer-bottom">© {new Date().getFullYear()} {t('brand')}</div></footer>;
+  return <footer className="site-footer"><div className="container footer-grid"><div><Brand/><p>{t('tagline')}</p></div><div><h2>{t('library')}</h2><Link href="/library"><LibraryBig size={16}/>{t('exploreLibrary')}</Link><Link href="/bible"><BookOpen size={16}/>{t('bible')}</Link><Link href="/login"><LogIn size={16}/>{t('studentLogin')}</Link></div><div><h2>{t('contact')}</h2>{contact?<a href={'mailto:'+contact}>{contact}</a>:<p>{t('contactPlaceholder')}</p>}</div></div><div className="container footer-bottom">© {new Date().getFullYear()} {t('brand')}</div></footer>;
 }

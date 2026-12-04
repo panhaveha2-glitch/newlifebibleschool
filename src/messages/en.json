@@ -210,5 +210,19 @@
   "manage": "Manage",
   "book": "Book",
   "booksInCourse": "Books in this course",
-  "error403": "You do not have access to this resource."
+  "error403": "You do not have access to this resource.",
+  "bible": "Bible",
+  "bibleTitle": "Holy Bible",
+  "bibleCopy": "Read the Old Testament (39 books) and New Testament (27 books) alongside your Bible School studies.",
+  "oldTestament": "Old Testament",
+  "newTestament": "New Testament",
+  "studyBooks": "Study books",
+  "bibleBooks": "Bible books",
+  "chapters": "Chapters",
+  "bibleVersion": "Translation",
+  "readKhmerBibleCom": "Read in Khmer (គខប) on Bible.com",
+  "khmerApiNote": "Khmer (គខប) opens directly on Bible.com while English study translations below load inline via YouVersion Platform API.",
+  "poweredByYouVersion": "Scripture provided via YouVersion Platform",
+  "bibleLoadError": "Could not load this chapter from YouVersion right now. You can read it directly on Bible.com.",
+  "bibleKeyMissing": "Configure YOUVERSION_APP_KEY to enable inline Scripture reading, or open the Khmer Bible (គខប) on Bible.com."
 }

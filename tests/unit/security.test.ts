@@ -1,4 +1,5 @@
 import {describe,expect,it} from 'vitest';
+import {BIBLE_BOOKS,khmerBibleComUrl,parseYouVersionHtml} from '../../src/lib/bible-books';
 import {bookSchema,fileSignature,normalizePhone,parseRange,password,readingSchema,resolveAppOrigin,safeNextPath,sameOrigin,storageAuthHeaders} from '../../src/lib/validation/security';
 import en from '../../src/messages/en.json';
 import km from '../../src/messages/km.json';
@@ -60,6 +61,23 @@ describe('request validation',()=>{
     expect(safeNextPath('//evil.example')).toBeNull();
     expect(safeNextPath('https://evil.example')).toBeNull();
     expect(safeNextPath('/\\evil')).toBeNull();
+  });
+  it('includes all 66 Bible books and safely parses YouVersion passage HTML without raw scripts',()=>{
+    expect(BIBLE_BOOKS).toHaveLength(66);
+    expect(BIBLE_BOOKS.filter(b=>b.testament==='old')).toHaveLength(39);
+    expect(BIBLE_BOOKS.filter(b=>b.testament==='new')).toHaveLength(27);
+    expect(BIBLE_BOOKS.reduce((sum,b)=>sum+b.chapters,0)).toBe(1189);
+    expect(khmerBibleComUrl('1PE',2)).toBe('https://www.bible.com/bible/85/1PE.2.%E1%9E%82%E1%9E%81%E1%9E%94');
+    const blocks=parseYouVersionHtml('<div><div class="d">Psalm</div><div class="q1"><span class="yv-v" v="1"></span><span class="yv-vlbl">1</span>The <span class="nd">Lord</span> &amp; <script>alert(1)</script>shepherd</div></div>');
+    expect(blocks).toHaveLength(2);
+    expect(blocks[0].kind).toBe('heading');
+    expect(blocks[1].kind).toBe('poetry');
+    expect(blocks[1].parts).toEqual([
+      {type:'verse',value:'1'},
+      {type:'text',value:'The '},
+      {type:'lord',value:'Lord'},
+      {type:'text',value:' & shepherd'}
+    ]);
   });
   it('ships matching English and Khmer message keys and actual Khmer text',()=>{
     expect(Object.keys(km).sort()).toEqual(Object.keys(en).sort());

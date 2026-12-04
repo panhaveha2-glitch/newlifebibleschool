@@ -26,7 +26,7 @@ export default async function Home(){
       {featured.books.length?<BookGrid books={featured.books} categories={categories}/>:<p className="empty">{t('noItems')}</p>}
     </section>
     <section id="categories" className="category-section"><div className="container content-section"><div className="section-heading"><h2>{t('popular')}</h2></div><div className="category-grid">
-      {categoryOrder.map((slug,index)=>{const category=categories.find(c=>c.slug===slug);const Icon=icons[index];return category&&<Link key={slug} href={'/library?category='+slug} className="category-tile"><Icon size={23}/><span>{categoryLabel(category,locale as Locale)}</span></Link>;})}
+      {categoryOrder.map((slug,index)=>{const category=categories.find(c=>c.slug===slug);const Icon=icons[index];const href=slug==='old-testament'?'/bible?testament=old':slug==='new-testament'?'/bible?testament=new':'/library?category='+slug;return category&&<Link key={slug} href={href} className="category-tile"><Icon size={23}/><span>{categoryLabel(category,locale as Locale)}</span></Link>;})}
     </div></div></section>
     <section className="container content-section"><div className="section-heading"><h2>{t('recent')}</h2></div>{recent.books.length?<BookGrid books={recent.books} categories={categories}/>:<p className="empty">{t('noItems')}</p>}</section>
     <section id="about" className="about-band"><div className="container about-inner"><span className="about-icon"><BookOpen size={44}/></span><div><h2>{t('aboutTitle')}</h2><p>{t('aboutCopy')}</p></div><Button asChild variant="outline"><Link href="/library">{t('exploreLibrary')}</Link></Button></div></section>
