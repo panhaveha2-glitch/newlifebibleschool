@@ -83,6 +83,7 @@
   "student": "Student",
   "teacher": "Teacher",
   "admin": "Administrator",
+  "accountType": "Account type",
   "invalid": "Check the information you entered.",
   "failed": "The request could not be completed. Please try again.",
   "authError": "Sign-in failed. Check your details or contact the school.",

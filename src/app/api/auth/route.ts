@@ -7,7 +7,7 @@ import {demo,demoEnabled,demoToken} from '@/lib/demo';
 import {password,roleSchema} from '@/lib/validation/security';
 
 const schema=z.discriminatedUnion('mode',[
-  z.object({mode:z.literal('login'),email:z.email().max(254),password:z.string().min(1).max(256)}),
+  z.object({mode:z.literal('login'),email:z.email().max(254),password:z.string().min(1).max(256),portal:roleSchema.optional()}),
   z.object({mode:z.literal('forgot'),email:z.email().max(254)}),
   z.object({mode:z.literal('reset'),password}),
   z.object({mode:z.literal('demo'),role:roleSchema}),
@@ -60,10 +60,14 @@ export async function POST(request:Request){
     if(error || !data.user) return api(401,'authError');
     const {data:profile}=await db.from('profiles').select('role,locale,theme').eq('id',data.user.id).eq('suspended',false).maybeSingle();
     if(!profile){await db.auth.signOut({scope:'local'});return api(401,'authError');}
+    if((values.portal==='admin'&&profile.role!=='admin')||(values.portal==='teacher'&&profile.role!=='teacher')){
+      await db.auth.signOut({scope:'local'});
+      return api(403,'error403');
+    }
     const secure=isHttpsOrigin(request.url);
     for(const [key,value] of [['nlbs_locale',profile.locale],['nlbs_theme',profile.theme]]){
       if(!jar.has(key))jar.set(key,value,{path:'/',sameSite:'lax',secure,maxAge:31536000});
     }
-    return answer(destination(profile.role));
+    return answer(values.portal==='student'?'/dashboard':destination(profile.role));
   }catch{return api(503,'failed');}
 }

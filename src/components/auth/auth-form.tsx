@@ -13,12 +13,14 @@ export function AuthForm({mode,connected,demo,error}:{mode:'login'|'forgot'|'res
   const t=useTranslations(),router=useRouter();
   const [notice,setNotice]=useState(error??'');
   const [busy,setBusy]=useState(false);
+  const [portal,setPortal]=useState<'student'|'teacher'|'admin'|undefined>(undefined);
   const schema=z.object({email:mode==='reset'?z.string().optional():z.email(),password:mode==='forgot'?z.string().optional():mode==='reset'?password:z.string().min(1).max(256)});
   const {register,handleSubmit,formState}=useForm<z.infer<typeof schema>>({resolver:zodResolver(schema)});
   async function submit(fields:Record<string,string|undefined>){
     setBusy(true);setNotice('');
     try{
-      const response=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,...fields})});
+      const payload=mode==='login'&&portal&&fields.mode!=='demo'?{mode,...fields,portal}:{mode,...fields};
+      const response=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result=await response.json();
       if(result.path){router.replace(result.path);router.refresh();}
       else setNotice(result.code || 'failed');
@@ -26,6 +28,7 @@ export function AuthForm({mode,connected,demo,error}:{mode:'login'|'forgot'|'res
   }
   return <>
     {connected?<form className="auth-fields" onSubmit={handleSubmit(fields=>submit(fields))} noValidate>
+      {mode==='login'&&<fieldset className="role-picker"><legend>{t('accountType')}</legend><div>{(['student','teacher','admin'] as const).map(role=><Button key={role} type="button" size="small" variant={portal===role?'primary':'outline'} aria-pressed={portal===role} onClick={()=>setPortal(current=>current===role?undefined:role)}>{t(role)}</Button>)}</div></fieldset>}
       {mode!=='reset'&&<label>{t('email')}<input type="email" autoComplete="email" {...register('email')} aria-invalid={!!formState.errors.email} required/></label>}
       {mode!=='forgot'&&<label>{t('password')}<input type="password" autoComplete={mode==='reset'?'new-password':'current-password'} {...register('password')} aria-invalid={!!formState.errors.password} required/></label>}
       {Object.keys(formState.errors).length>0&&<p role="alert" className="form-error">{t('invalid')}</p>}
