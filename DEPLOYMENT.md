@@ -46,7 +46,7 @@ Before deploying, prepare the following accounts:
 
 ## 3. Environment Variables Reference
 
-Configure these environment variables in **Vercel → Project → Settings → Environment Variables** (and keep a local copy only in `.env.local` / `.env.production.local`, which are gitignored).
+Configure these environment variables in **Vercel → Project → Settings → Environment Variables** (and keep a local copy only in `.env.local` / `tmp/.env.cloud`, which are gitignored).
 
 | Variable | Scope | Exposure | Description |
 | :--- | :--- | :--- | :--- |
@@ -57,7 +57,7 @@ Configure these environment variables in **Vercel → Project → Settings → E
 
 > [!CAUTION]
 > **NEVER** set `NLBS_DEMO=1` or `NLBS_LOCAL_LIBRARY_DIR` in Vercel or any production environment.
-> **NEVER** commit `.env.local`, `.env.production.local`, `.local-library/`, or raw PDF files to GitHub.
+> **NEVER** commit `.env.local`, `tmp/.env.cloud`, `.local-library/`, or raw PDF files to GitHub.
 
 ---
 
@@ -152,7 +152,7 @@ The workspace currently stores 4 real Khmer Bible School textbooks in the privat
 Use the built-in migration script (`scripts/migrate-local-books.mjs`), which validates every PDF and cover, verifies that Storage buckets are private, extracts actual page counts and PDF outlines (TOC), uploads files to private Storage with constraint-compliant UUID paths, and rolls back Storage uploads if any database insert fails.
 
 ### Step 5.1 — Create a temporary local env file for migration (never commit)
-Create `.env.production.local` (ignored by `.gitignore`) containing:
+Create `tmp/.env.cloud` (ignored by `.gitignore`) containing:
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
@@ -163,17 +163,17 @@ APP_ORIGIN=https://YOUR_PRODUCTION_DOMAIN
 ### Step 5.2 — Run a Dry Run first (no writes)
 ```powershell
 cd d:\NLBS26\Book\nlbs-library
-node --env-file=.env.production.local scripts/migrate-local-books.mjs --dry-run
+node --env-file=tmp/.env.cloud scripts/migrate-local-books.mjs --dry-run
 ```
 Verify that all 4 books report `[OK]` and `[DRY-RUN] Would INSERT ...`, and both private buckets pass verification.
 
 ### Step 5.3 — Execute the Migration (after approval)
 ```powershell
-node --env-file=.env.production.local scripts/migrate-local-books.mjs --execute --uploaded-by YOUR_ADMIN_UUID
+node --env-file=tmp/.env.cloud scripts/migrate-local-books.mjs --execute --uploaded-by YOUR_ADMIN_UUID
 ```
 
 - Existing slugs are skipped automatically unless `--update-existing` is explicitly passed.
-- Delete `.env.production.local` from your workstation once migration and verification are complete (or keep it in encrypted storage only).
+- Delete `tmp/.env.cloud` from your workstation once migration and verification are complete (or keep it in encrypted storage only).
 - Future books can be uploaded directly by administrators in the web UI at **`/admin/books/new`** (uses signed direct-to-Storage uploads so large PDFs bypass Vercel's request body limit).
 
 ---
@@ -235,7 +235,7 @@ Once the site works on `https://<project>.vercel.app`, attach the school's domai
 Run the verification script against your Supabase project and live production URL:
 
 ```powershell
-node --env-file=.env.production.local scripts/verify-deployment.mjs --env-check --supabase --url https://YOUR_PRODUCTION_DOMAIN
+node --env-file=tmp/.env.cloud scripts/verify-deployment.mjs --env-check --supabase --url https://YOUR_PRODUCTION_DOMAIN
 ```
 
 This verifies:

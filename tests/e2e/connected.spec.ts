@@ -6,8 +6,10 @@ const connected=fixture?JSON.parse(fixture) as {
 }:null;
 test.skip(!connected||!process.env.NLBS_BASE_URL,'Requires a seeded disposable Supabase connection and its app URL.');
 
-async function login(page:Page,account:{email:string;password:string}){
+async function login(page:Page,account:{email:string;password:string},role:'admin'|'student'='student'){
   await page.goto('/login');
+  if(role==='admin') await page.getByRole('button',{name:'Administrator',exact:true}).click();
+  else await page.getByRole('button',{name:'Sign in with email instead'}).click();
   await page.getByLabel('Email address').fill(account.email);
   await page.getByLabel('Password').fill(account.password);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
@@ -16,7 +18,7 @@ async function login(page:Page,account:{email:string;password:string}){
 test('connected Auth and Storage honor grants, progress synchronization, and revocation',async({browser,page,baseURL})=>{
   if(!connected)return;
   const {accounts,slug}=connected;
-  await login(page,accounts.admin);
+  await login(page,accounts.admin,'admin');
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto('/admin/access');
   const context=await browser.newContext({baseURL}),separate=await browser.newContext({baseURL});

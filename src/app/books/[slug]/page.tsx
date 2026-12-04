@@ -34,7 +34,7 @@ export default async function BookDetails({params}:{params:Promise<{slug:string}
       {reading?.record&&<div className="detail-progress"><label htmlFor="book-progress">{t('progress')} · {percent}%</label><progress id="book-progress" value={percent} max={100}/></div>}
       <div className="button-row">{access?<><Button asChild><Link href={'/read/'+book.slug}><BookOpen size={18}/>{t(reading?.record?'continueReading':'readNow')}</Link></Button><SaveBook id={book.id} saved={reading?.saved??false}/></>:profile?
         <div className="restriction"><LockKeyhole size={19}/><div><strong>{t('restricted')}</strong><p>{t('restrictedCopy')}</p>{contact&&<a href={'mailto:'+contact}>{t('contact')}</a>}</div></div>:
-        <><Button asChild><Link href="/login">{t('studentLogin')}</Link></Button><p className="muted">{t('signinRead')}</p></>}</div>
+        <><Button asChild><Link href={'/login?next='+encodeURIComponent('/read/'+book.slug)}>{t('studentLogin')}</Link></Button><p className="muted">{t('signinRead')}</p></>}</div>
     </div></article>
     {!!contents.length&&<section className="workspace-section panel"><h2>{t('toc')}</h2><ul className="plain-list">{contents.map((row,index)=><li key={row.page+':'+index}><Link href={'/read/'+book.slug+'?page='+row.page}>{row.title}</Link><small>{t('page')} {row.page}</small></li>)}</ul></section>}
     {related.books.some(b=>b.id!==book.id)&&<section className="content-section"><h2>{t('related')}</h2><BookGrid books={related.books.filter(b=>b.id!==book.id).slice(0,4)} categories={categories}/></section>}

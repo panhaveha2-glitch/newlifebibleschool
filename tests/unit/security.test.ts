@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {bookSchema,fileSignature,parseRange,password,readingSchema,resolveAppOrigin,sameOrigin,storageAuthHeaders} from '../../src/lib/validation/security';
+import {bookSchema,fileSignature,normalizePhone,parseRange,password,readingSchema,resolveAppOrigin,safeNextPath,sameOrigin,storageAuthHeaders} from '../../src/lib/validation/security';
 import en from '../../src/messages/en.json';
 import km from '../../src/messages/km.json';
 
@@ -48,6 +48,18 @@ describe('request validation',()=>{
     expect(readingSchema.safeParse({kind:'progress',book:'20000000-0000-4000-8000-000000000001',page:0}).success).toBe(false);
     expect(password.safeParse('ក'.repeat(30)).success).toBe(false);
     expect(password.safeParse('correct horse staple').success).toBe(true);
+  });
+  it('normalizes Khmer and ASCII phone numbers and validates safe redirect paths',()=>{
+    expect(normalizePhone('012 345 678')).toBe('012345678');
+    expect(normalizePhone('០១២-៣៤៥-៦៧៨')).toBe('012345678');
+    expect(normalizePhone('+855 12 345 678')).toBe('012345678');
+    expect(normalizePhone('+855 012 345 678')).toBe('012345678');
+    expect(normalizePhone('12345')).toBeNull();
+    expect(normalizePhone('012abc678')).toBeNull();
+    expect(safeNextPath('/read/servant-of-god')).toBe('/read/servant-of-god');
+    expect(safeNextPath('//evil.example')).toBeNull();
+    expect(safeNextPath('https://evil.example')).toBeNull();
+    expect(safeNextPath('/\\evil')).toBeNull();
   });
   it('ships matching English and Khmer message keys and actual Khmer text',()=>{
     expect(Object.keys(km).sort()).toEqual(Object.keys(en).sort());

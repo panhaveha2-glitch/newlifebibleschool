@@ -65,3 +65,17 @@ export function resolveAppOrigin(env:Record<string,string|undefined>):string|und
   }
   return undefined;
 }
+export function normalizePhone(raw:string):string|null{
+  const ascii=raw.trim().replace(/[\u17e0-\u17e9]/g,ch=>String(ch.charCodeAt(0)-0x17e0));
+  if(!/^\+?[\d\s().-]+$/.test(ascii)) return null;
+  let digits=ascii.replace(/\D/g,'');
+  if(digits.startsWith('8550') && digits.length>=12 && digits.length<=13) digits='0'+digits.slice(4);
+  else if(digits.startsWith('855') && digits.length>=11 && digits.length<=12) digits='0'+digits.slice(3);
+  return digits.length>=8 && digits.length<=15 ? digits : null;
+}
+export function safeNextPath(raw?:string|null):string|null{
+  if(!raw) return null;
+  const value=raw.trim();
+  if(value.length>200 || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n\t]/.test(value)) return null;
+  return value;
+}
