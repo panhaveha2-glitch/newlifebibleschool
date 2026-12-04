@@ -1,0 +1,13 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set search_path = public,extensions;
+select plan(7);
+select has_table('public','books','Catalog table exists');
+select has_table('public','book_permissions','Grant table exists');
+select isnt((select public from storage.buckets where id='book-documents'),true,'PDF bucket stays private');
+select isnt((select public from storage.buckets where id='book-covers'),true,'Cover bucket stays private');
+select ok(not has_column_privilege('anon','public.books','pdf_path','select'),'Anonymous users cannot read PDF paths');
+select ok(not has_table_privilege('authenticated','public.profiles','update'),'User profiles require authorized RPCs');
+select ok(not has_function_privilege('authenticated','public.attach_verified_asset(uuid,uuid,integer,jsonb)','execute'),'Upload finalization requires the server role');
+select * from finish();
+rollback;

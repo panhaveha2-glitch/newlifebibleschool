@@ -1,0 +1,100 @@
+[
+  {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "slug": "old-testament",
+    "name_en": "Old Testament",
+    "name_km": "សញ្ញាចាស់",
+    "icon": "Landmark"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000002",
+    "slug": "new-testament",
+    "name_en": "New Testament",
+    "name_km": "សញ្ញាថ្មី",
+    "icon": "BookOpen"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000003",
+    "slug": "biblical-theology",
+    "name_en": "Biblical Theology",
+    "name_km": "ទេវវិទ្យាព្រះគម្ពីរ",
+    "icon": "BookMarked"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000004",
+    "slug": "christian-foundations",
+    "name_en": "Christian Foundations",
+    "name_km": "មូលដ្ឋានគ្រឹះគ្រីស្ទបរិស័ទ",
+    "icon": "Cross"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000005",
+    "slug": "spiritual-growth",
+    "name_en": "Spiritual Growth",
+    "name_km": "ការលូតលាស់ខាងវិញ្ញាណ",
+    "icon": "Sprout"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000006",
+    "slug": "church-leadership",
+    "name_en": "Church Leadership",
+    "name_km": "ភាពជាអ្នកដឹកនាំក្រុមជំនុំ",
+    "icon": "Church"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000007",
+    "slug": "ministry-discipleship",
+    "name_en": "Ministry and Discipleship",
+    "name_km": "ព័ន្ធកិច្ច និងការបង្កើតសិស្ស",
+    "icon": "HeartHandshake"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000008",
+    "slug": "prayer-worship",
+    "name_en": "Prayer and Worship",
+    "name_km": "ការអធិស្ឋាន និងការថ្វាយបង្គំ",
+    "icon": "Flame"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000009",
+    "slug": "evangelism-missions",
+    "name_en": "Evangelism and Missions",
+    "name_km": "ការផ្សាយដំណឹងល្អ និងបេសកកម្ម",
+    "icon": "Globe"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000010",
+    "slug": "christian-ethics",
+    "name_en": "Christian Ethics",
+    "name_km": "សីលធម៌គ្រីស្ទបរិស័ទ",
+    "icon": "Scale"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000011",
+    "slug": "pastoral-ministry",
+    "name_en": "Pastoral Ministry",
+    "name_km": "ព័ន្ធកិច្ចគង្វាល",
+    "icon": "Users"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000012",
+    "slug": "biblical-interpretation",
+    "name_en": "Biblical Interpretation",
+    "name_km": "ការបកស្រាយព្រះគម្ពីរ",
+    "icon": "Search"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000013",
+    "slug": "youth-ministry",
+    "name_en": "Youth Ministry",
+    "name_km": "ព័ន្ធកិច្ចយុវជន",
+    "icon": "Sparkles"
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000014",
+    "slug": "church-history",
+    "name_en": "Church History",
+    "name_km": "ប្រវត្តិសាស្ត្រក្រុមជំនុំ",
+    "icon": "ScrollText"
+  }
+]

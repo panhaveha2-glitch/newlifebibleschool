@@ -1,0 +1,1 @@
+export default function Loading(){return <main id="main" className="container loading-shell" aria-busy="true"><div className="skeleton skeleton-title"/><div className="book-grid">{Array.from({length:4},(_,i)=><div className="skeleton skeleton-cover" key={i}/>)}</div></main>;}

@@ -1,0 +1,2 @@
+-- Fictional fixtures belong to the loopback demo, which has its own original files.
+-- Use scripts/seed-connected.mjs against a disposable local Supabase project for end-to-end verification.
