@@ -224,5 +224,18 @@
   "khmerApiNote": "Khmer (គខប) opens directly on Bible.com while English study translations below load inline via YouVersion Platform API.",
   "poweredByYouVersion": "Scripture provided via YouVersion Platform",
   "bibleLoadError": "Could not load this chapter from YouVersion right now. You can read it directly on Bible.com.",
-  "bibleKeyMissing": "Configure YOUVERSION_APP_KEY to enable inline Scripture reading, or open the Khmer Bible (គខប) on Bible.com."
+  "bibleKeyMissing": "Configure YOUVERSION_APP_KEY to enable inline Scripture reading, or open the Khmer Bible (គខប) on Bible.com.",
+  "telegramMiniApp": "Telegram Mini App",
+  "continueTelegram": "Continue with Telegram",
+  "continueTelegramAs": "Continue as {name}",
+  "telegramQuickCopy": "Sign in securely using your Telegram account with one tap.",
+  "telegramOrOther": "Or sign in with your school account",
+  "telegramConnectTitle": "Telegram Account",
+  "telegramConnectCopy": "Link your Telegram account to sign in with one tap while keeping your books and reading progress.",
+  "linkTelegram": "Link Telegram account",
+  "telegramLinked": "Telegram account connected.",
+  "telegramAlreadyLinked": "This Telegram account is already linked to another user.",
+  "telegramInvalid": "Telegram verification failed. Please reopen the Mini App from @NewLifeBibleSchoolBot.",
+  "telegramAuthUnavailable": "Telegram sign-in is not configured on the server yet. You can still sign in below.",
+  "account": "Account"
 }

@@ -24,12 +24,13 @@ export async function proxy(request:NextRequest) {
     if(isProtected && !request.cookies.get('nlbs_demo')?.value) return loginRedirect(request);
     return response;
   }
+  const https=process.env.VERCEL==='1' || request.nextUrl.protocol==='https:' || (process.env.APP_ORIGIN ?? '').trim().startsWith('https:');
   const db=createServerClient(url,key,{cookies:{
     getAll:()=>request.cookies.getAll(),
     setAll(values){
       for(const {name,value} of values) request.cookies.set(name,value);
       response=NextResponse.next({request});
-      for(const {name,value,options} of values) response.cookies.set(name,value,options);
+      for(const {name,value,options} of values) response.cookies.set(name,value,https?{...options,sameSite:'none',secure:true,partitioned:true}:options);
     }
   }});
   const {data}=await db.auth.getClaims();

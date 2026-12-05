@@ -1,5 +1,8 @@
+import {createHmac} from 'node:crypto';
 import {describe,expect,it} from 'vitest';
 import {BIBLE_BOOKS,khmerBibleComUrl,parseYouVersionHtml} from '../../src/lib/bible-books';
+import {detectTelegramWebApp,formatTelegramDisplayName,resolveBackTarget,resolveStartParamPath} from '../../src/lib/telegram/client';
+import {verifyTelegramInitData} from '../../src/lib/telegram/init-data';
 import {bookSchema,fileSignature,normalizePhone,parseRange,password,readingSchema,resolveAppOrigin,safeNextPath,sameOrigin,storageAuthHeaders} from '../../src/lib/validation/security';
 import en from '../../src/messages/en.json';
 import km from '../../src/messages/km.json';
@@ -82,5 +85,57 @@ describe('request validation',()=>{
   it('ships matching English and Khmer message keys and actual Khmer text',()=>{
     expect(Object.keys(km).sort()).toEqual(Object.keys(en).sort());
     expect(km.home).toMatch(/[\u1780-\u17ff]/u);
+  });
+  it('validates Telegram initData with HMAC-SHA256 and rejects tampered, expired, or forged payloads',()=>{
+    const botToken='123456:TEST_FIXTURE_TOKEN_VALUE';
+    const now=1_780_000_000;
+    const sign=(entries:Record<string,string>,token=botToken)=>{
+      const dataCheck=Object.entries(entries).sort(([a],[b])=>(a<b?-1:a>b?1:0)).map(([k,v])=>`${k}=${v}`).join('\n');
+      const secret=createHmac('sha256','WebAppData').update(token).digest();
+      const hash=createHmac('sha256',secret).update(dataCheck).digest('hex');
+      return new URLSearchParams({...entries,hash}).toString();
+    };
+    const user=JSON.stringify({id:90012345,first_name:'Sophea',last_name:'Chan',username:'sophea_nlbs',language_code:'km'});
+    const valid=sign({auth_date:String(now-30),query_id:'AAHdF6IQAAAAAN0XohDhrOrc',start_param:'library',user});
+    const parsed=verifyTelegramInitData(valid,botToken,{nowSeconds:now});
+    expect(parsed).toEqual({
+      user:{id:90012345,first_name:'Sophea',last_name:'Chan',username:'sophea_nlbs',language_code:'km'},
+      authDate:now-30,
+      startParam:'library',
+      queryId:'AAHdF6IQAAAAAN0XohDhrOrc',
+    });
+    // Wrong bot token
+    expect(verifyTelegramInitData(valid,'999999:WRONG_TOKEN',{nowSeconds:now})).toBeNull();
+    // Tampered user payload
+    expect(verifyTelegramInitData(valid.replace('Sophea','Admin'),botToken,{nowSeconds:now})).toBeNull();
+    // Expired auth_date
+    const expired=sign({auth_date:String(now-90000),user});
+    expect(verifyTelegramInitData(expired,botToken,{nowSeconds:now,maxAgeSeconds:86400})).toBeNull();
+    // Future auth_date beyond skew
+    const future=sign({auth_date:String(now+300),user});
+    expect(verifyTelegramInitData(future,botToken,{nowSeconds:now})).toBeNull();
+    // Bot user rejected
+    const botPayload=sign({auth_date:String(now-10),user:JSON.stringify({id:42,is_bot:true,first_name:'FakeBot'})});
+    expect(verifyTelegramInitData(botPayload,botToken,{nowSeconds:now})).toBeNull();
+    // Duplicate key smuggling rejected
+    expect(verifyTelegramInitData(valid+'&auth_date='+String(now),botToken,{nowSeconds:now})).toBeNull();
+  });
+  it('detects Telegram vs normal browser environments and resolves safe deep-link and back routes',()=>{
+    expect(detectTelegramWebApp(null,'',false)).toBe(false);
+    expect(detectTelegramWebApp({initData:'',initDataUnsafe:{},version:'9.0',platform:'unknown',colorScheme:'light',themeParams:{},isExpanded:false,viewportHeight:0,viewportStableHeight:0,ready:()=>{},expand:()=>{},close:()=>{}},'',false)).toBe(false);
+    expect(detectTelegramWebApp({initData:'auth_date=1&hash=abc',initDataUnsafe:{},version:'9.0',platform:'web',colorScheme:'dark',themeParams:{},isExpanded:true,viewportHeight:700,viewportStableHeight:700,ready:()=>{},expand:()=>{},close:()=>{}},'',false)).toBe(true);
+    expect(detectTelegramWebApp(null,'#tgWebAppPlatform=ios',false)).toBe(true);
+    expect(detectTelegramWebApp(null,'#tgWebAppPlatform=unknown',false)).toBe(false);
+    expect(resolveStartParamPath('library')).toBe('/library');
+    expect(resolveStartParamPath('bible_new')).toBe('/bible?testament=new');
+    expect(resolveStartParamPath('book_foundations-of-faith')).toBe('/books/foundations-of-faith');
+    expect(resolveStartParamPath('book_../secret')).toBeNull();
+    expect(resolveStartParamPath('https://evil.example')).toBeNull();
+    expect(resolveBackTarget('/')).toBeNull();
+    expect(resolveBackTarget('/dashboard')).toBeNull();
+    expect(resolveBackTarget('/read/foundations-of-faith')).toBe('/books/foundations-of-faith');
+    expect(resolveBackTarget('/books/foundations-of-faith')).toBe('/library');
+    expect(resolveBackTarget('/bible')).toBe('/');
+    expect(formatTelegramDisplayName({first_name:'Dara',last_name:'Sok'})).toBe('Dara Sok');
   });
 });

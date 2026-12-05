@@ -1,6 +1,6 @@
 import {cookies} from 'next/headers';
 import {z} from 'zod';
-import {api,configuredOrigin,isHttpsOrigin,privateHeaders,rate,trusted} from '@/lib/auth/request';
+import {api,configuredOrigin,cookieFlags,isHttpsOrigin,privateHeaders,rate,trusted} from '@/lib/auth/request';
 import {currentProfile} from '@/lib/auth/session';
 import {connected,service,supabase} from '@/lib/supabase/server';
 import {demo,demoEnabled,demoToken} from '@/lib/demo';
@@ -100,9 +100,9 @@ export async function POST(request:Request){
       if(link.error || !tokenHash) return api(503,'failed');
       const verified=await db.auth.verifyOtp({token_hash:tokenHash,type:'magiclink'});
       if(verified.error || !verified.data.user) return api(401,'authError');
-      const secure=isHttpsOrigin(request.url);
+      const flags=cookieFlags(isHttpsOrigin(request.url));
       for(const [key,value] of [['nlbs_locale',locale],['nlbs_theme',theme]]){
-        if(!jar.has(key))jar.set(key,value,{path:'/',sameSite:'lax',secure,maxAge:31536000});
+        if(!jar.has(key))jar.set(key,value,{path:'/',...flags,maxAge:31536000});
       }
       return answer(safeNextPath(values.next) ?? '/library');
     }
@@ -121,9 +121,9 @@ export async function POST(request:Request){
       await db.auth.signOut({scope:'local'});
       return api(403,'error403');
     }
-    const secure=isHttpsOrigin(request.url);
+    const flags=cookieFlags(isHttpsOrigin(request.url));
     for(const [key,value] of [['nlbs_locale',profile.locale],['nlbs_theme',profile.theme]]){
-      if(!jar.has(key))jar.set(key,value,{path:'/',sameSite:'lax',secure,maxAge:31536000});
+      if(!jar.has(key))jar.set(key,value,{path:'/',...flags,maxAge:31536000});
     }
     const nextPath=safeNextPath(values.next);
     if(values.portal==='student') return answer(nextPath ?? '/dashboard');

@@ -134,4 +134,18 @@ describe('migrations under PostgreSQL row-level security',()=>{
     expect((await db.query("select actor_id from public.audit_logs where table_name='books' and action='UPDATE' and target->>'id'=$1 order by id desc limit 1",[privateBook])).rows)
       .toEqual([{actor_id:admin}]);
   });
+  it('stores unique Telegram identities via service_role while preventing student self-modification',async()=>{
+    await session(student,async()=>{
+      await expect(db.query('update public.profiles set telegram_user_id=123456 where id=$1',[student])).rejects.toThrow(/permission denied/i);
+      await db.query("select public.update_profile($1,'{\"display_name\":\"Student One\",\"telegram_user_id\":123456}')",[student]);
+      expect((await db.query('select telegram_user_id from public.profiles where id=$1',[student])).rows).toEqual([{telegram_user_id:null}]);
+    });
+    await db.exec('set role service_role');
+    try{
+      await db.query("update public.profiles set telegram_user_id=987654321, telegram_username='student_tg' where id=$1",[student]);
+      await expect(db.query('update public.profiles set telegram_user_id=987654321 where id=$1',[other])).rejects.toThrow(/unique|duplicate/i);
+    }finally{await db.exec('reset role');}
+    expect((await db.query('select telegram_user_id,telegram_username from public.profiles where id=$1',[student])).rows)
+      .toEqual([{telegram_user_id:987654321,telegram_username:'student_tg'}]);
+  });
 });

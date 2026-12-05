@@ -15,10 +15,11 @@ export function hasServiceKey() {
 export async function supabase() {
   if (!supabaseUrl || !publishableKey) throw new Error('Supabase is not configured');
   const jar = await cookies();
+  const https = process.env.VERCEL === '1' || (process.env.APP_ORIGIN ?? '').trim().startsWith('https:');
   return createServerClient(supabaseUrl,publishableKey,{
     cookies:{
       getAll:()=>jar.getAll(),
-      setAll(values){try{for(const {name,value,options} of values) jar.set(name,value,options);}catch{/* Proxy refreshes cookies for server components. */}}
+      setAll(values){try{for(const {name,value,options} of values) jar.set(name,value,https?{...options,sameSite:'none',secure:true,partitioned:true}:options);}catch{/* Proxy refreshes cookies for server components. */}}
     }
   });
 }

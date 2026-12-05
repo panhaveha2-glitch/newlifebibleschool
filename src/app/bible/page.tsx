@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {getLocale, getTranslations} from 'next-intl/server';
 import {BookOpen, ChevronLeft, ChevronRight, ExternalLink, LibraryBig} from 'lucide-react';
 import {SiteFooter, SiteHeader} from '@/components/layout/site';
+import {ExternalLinkAnchor} from '@/components/telegram/external-link';
 import {Button} from '@/components/ui/button';
 import {BIBLE_BOOKS, findBibleBook, khmerBibleComUrl, type Testament} from '@/lib/bible-books';
 import {bibleApiConfigured, fetchBibleChapter, listBibleVersions} from '@/lib/bible';
@@ -123,11 +124,11 @@ export default async function BiblePage({searchParams}: {searchParams: Promise<R
                 </div>
                 <div className="button-row">
                   <Button asChild variant="gold" size="small">
-                    <a href={khmerUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLinkAnchor href={khmerUrl}>
                       <BookOpen size={16} />
                       {t('readKhmerBibleCom')}
                       <ExternalLink size={14} />
-                    </a>
+                    </ExternalLinkAnchor>
                   </Button>
                 </div>
               </div>
@@ -223,9 +224,9 @@ export default async function BiblePage({searchParams}: {searchParams: Promise<R
                     </p>
                     {passage.version.copyright && <p className="preserve-lines">{passage.version.copyright}</p>}
                     <p>
-                      <a href={khmerUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLinkAnchor href={khmerUrl}>
                         {t('poweredByYouVersion')} · Bible.com (គខប) ↗
-                      </a>
+                      </ExternalLinkAnchor>
                     </p>
                   </footer>
                 </>
@@ -234,10 +235,10 @@ export default async function BiblePage({searchParams}: {searchParams: Promise<R
                   <BookOpen size={32} />
                   <p>{t(bibleApiConfigured() ? 'bibleLoadError' : 'bibleKeyMissing')}</p>
                   <Button asChild variant="gold">
-                    <a href={khmerUrl} target="_blank" rel="noopener noreferrer">
+                    <ExternalLinkAnchor href={khmerUrl}>
                       {t('readKhmerBibleCom')}
                       <ExternalLink size={15} />
-                    </a>
+                    </ExternalLinkAnchor>
                   </Button>
                 </div>
               )}

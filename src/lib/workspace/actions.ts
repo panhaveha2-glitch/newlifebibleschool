@@ -4,7 +4,7 @@ import {revalidatePath} from 'next/cache';
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import {currentProfile} from '@/lib/auth/session';
-import {configuredOrigin,isHttpsOrigin,rate} from '@/lib/auth/request';
+import {configuredOrigin,cookieFlags,isHttpsOrigin,rate} from '@/lib/auth/request';
 import {demo,demoCanRead,demoClass} from '@/lib/demo';
 import {connected,service,supabase} from '@/lib/supabase/server';
 import {date,roleSchema,slug,uuid} from '@/lib/validation/security';
@@ -52,8 +52,8 @@ export async function workspaceAction(_previous:FormResult,form:FormData):Promis
     const code=connected?await connectedMutation(profile.id,input):demoMutation(profile.id,input);
     if(code==='saved'||code==='invited'){
       if(input.kind==='profile'){
-        const jar=await cookies(),secure=isHttpsOrigin();
-        for(const [key,value] of [['nlbs_locale',input.locale],['nlbs_theme',input.theme]])jar.set(key,value,{path:'/',sameSite:'lax',secure,maxAge:31536000});
+        const jar=await cookies(),flags=cookieFlags(isHttpsOrigin());
+        for(const [key,value] of [['nlbs_locale',input.locale],['nlbs_theme',input.theme]])jar.set(key,value,{path:'/',...flags,maxAge:31536000});
       }
       revalidatePath('/','layout');
     }

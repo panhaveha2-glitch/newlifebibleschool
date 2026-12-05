@@ -150,9 +150,15 @@ async function checkLiveUrl(baseUrl) {
     if (!html.includes('<html lang="en"')) fail('English locale HTML', 'Missing lang="en"');
     else pass('GET / (English)', '200 OK, lang="en"');
 
-    for (const header of ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy']) {
+    for (const header of ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy']) {
       if (homeEn.headers.get(header)) pass(`Header ${header}`, 'Present');
       else fail(`Header ${header}`, 'Missing');
+    }
+    const csp = homeEn.headers.get('content-security-policy') || '';
+    if (csp.includes("frame-ancestors 'self' https://web.telegram.org https://*.telegram.org")) {
+      pass('Telegram Mini App CSP framing', 'frame-ancestors restricted to self + Telegram');
+    } else {
+      fail('Telegram Mini App CSP framing', 'Unexpected frame-ancestors policy');
     }
     if (baseUrl.startsWith('https://')) {
       if (homeEn.headers.get('strict-transport-security')) pass('Header strict-transport-security', 'Present');

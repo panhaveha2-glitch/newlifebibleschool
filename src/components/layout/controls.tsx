@@ -5,12 +5,18 @@ import {useLocale,useTranslations} from 'next-intl';
 import {Globe2,Moon,Sun} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 
+function clientCookieSuffix(){
+  return location.protocol==='https:'
+    ? '; Path=/; Max-Age=31536000; SameSite=None; Secure; Partitioned'
+    : '; Path=/; Max-Age=31536000; SameSite=Lax';
+}
+
 export function LocaleToggle(){
   const locale=useLocale(),t=useTranslations(),router=useRouter();
   const [busy,transition]=useTransition();
   function toggle(){
     const next=locale==='en'?'km':'en';
-    document.cookie='nlbs_locale='+next+'; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+    document.cookie='nlbs_locale='+next+clientCookieSuffix();
     transition(()=>router.refresh());
   }
   return <Button type="button" variant="ghost" size="small" className="lang-control" disabled={busy} onClick={toggle} aria-label={t('language')+' · '+(locale==='en'?'ខ្មែរ':'English')}><Globe2 size={16}/><span lang={locale==='en'?'km':'en'}>{locale==='en'?'ខ្មែរ':'EN'}</span></Button>;
@@ -29,7 +35,7 @@ export function ThemeToggle(){
   function toggle(){
     const choice=isDark()?'light':'dark';
     document.documentElement.dataset.theme=choice;
-    document.cookie='nlbs_theme='+choice+'; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+    document.cookie='nlbs_theme='+choice+clientCookieSuffix();
   }
   return <Button type="button" variant="ghost" size="icon" onClick={toggle} aria-label={t('theme')} aria-pressed={dark}>{dark?<Sun size={18}/>:<Moon size={18}/>}</Button>;
 }

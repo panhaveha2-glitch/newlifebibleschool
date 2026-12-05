@@ -6,5 +6,5 @@ export default defineConfig({
   use:{baseURL,trace:'retain-on-failure'},
   projects:[{name:'chromium',use:{...devices['Desktop Chrome']}}],
   webServer:process.env.NLBS_BASE_URL?undefined:{command:'npm run start -- --hostname 127.0.0.1 --port 3100',url:baseURL,
-    timeout:120000,reuseExistingServer:false,env:{NLBS_DEMO:'1',APP_ORIGIN:baseURL}}
+    timeout:120000,reuseExistingServer:false,env:{NLBS_DEMO:'1',APP_ORIGIN:baseURL,TELEGRAM_BOT_TOKEN:'000000:TEST_LOCAL_PLAYWRIGHT_TOKEN_DO_NOT_USE'}}
 });

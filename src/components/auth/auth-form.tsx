@@ -7,6 +7,7 @@ import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
 import {Button} from '@/components/ui/button';
+import {TelegramAuthButton} from '@/components/telegram/telegram-auth-button';
 import {normalizePhone,password} from '@/lib/validation/security';
 
 export function AuthForm({mode,connected,demo,error,next}:{mode:'login'|'forgot'|'reset';connected:boolean;demo?:boolean;error?:string;next?:string}){
@@ -40,6 +41,7 @@ export function AuthForm({mode,connected,demo,error,next}:{mode:'login'|'forgot'
   }
 
   return <>
+    {mode==='login'&&<TelegramAuthButton mode="login" next={next}/>}
     {connected?<>
       {mode==='login'&&<fieldset className="role-picker"><legend>{t('accountType')}</legend><div>{(['student','teacher','admin'] as const).map(role=><Button key={role} type="button" size="small" variant={portal===role?'primary':'outline'} aria-pressed={portal===role} onClick={()=>{setPortal(role);setNotice('');}}>{t(role)}</Button>)}</div></fieldset>}
       {quickStudent?<form className="auth-fields" onSubmit={studentForm.handleSubmit(fields=>submit({mode:'student',...fields,next}))} noValidate>

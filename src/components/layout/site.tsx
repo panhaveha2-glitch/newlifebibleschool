@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {BookOpen,Menu,LogIn,LayoutDashboard,LibraryBig} from 'lucide-react';
+import {BookOpen,Menu,LogIn,LayoutDashboard,LibraryBig,Home,User} from 'lucide-react';
 import {getTranslations} from 'next-intl/server';
 import {currentProfile} from '@/lib/auth/session';
 import {publicContact} from '@/lib/catalog';
@@ -13,13 +13,19 @@ export async function Brand(){
 export async function SiteHeader({section}:{section?:string}){
   const [t,profile]=await Promise.all([getTranslations(),currentProfile()]);
   const links=[['/', 'home'],['/library','library'],['/bible','bible'],['/#categories','categories'],['/#about','about']];
-  return <header className="site-header"><div className="container header-inner"><Brand/>
+  return <><header className="site-header"><div className="container header-inner"><Brand/>
     <nav className="desktop-navigation" aria-label={t('menu')}>{links.map(([url,label])=><Link key={label} href={url} aria-current={section===label?'page':undefined}>{t(label)}</Link>)}</nav>
     <div className="header-actions"><LocaleToggle/><ThemeToggle/><span className="header-divider"/>
       <Button asChild size="small" className="header-login"><Link href={profile?'/dashboard':'/login'}>{profile?<LayoutDashboard size={15}/>:<LogIn size={15}/>}<span>{t(profile?'dashboard':'studentLogin')}</span></Link></Button>
       <details className="mobile-navigation"><summary aria-label={t('menu')}><Menu size={24}/></summary><nav>{links.map(([url,label])=><Link key={label} href={url}>{t(label)}</Link>)}<Link href={profile?'/dashboard':'/login'}>{t(profile?'dashboard':'studentLogin')}</Link></nav></details>
     </div>
-  </div></header>;
+  </div></header>
+  <nav className="site-bottom-nav" aria-label={t('menu')}>
+    <Link href="/" aria-current={section==='home'?'page':undefined}><Home size={20}/><span>{t('home')}</span></Link>
+    <Link href="/library" aria-current={section==='library'?'page':undefined}><LibraryBig size={20}/><span>{t('library')}</span></Link>
+    <Link href="/bible" aria-current={section==='bible'?'page':undefined}><BookOpen size={20}/><span>{t('bible')}</span></Link>
+    <Link href={profile?'/dashboard':'/login'} aria-current={section==='account'?'page':undefined}>{profile?<LayoutDashboard size={20}/>:<User size={20}/>}<span>{t(profile?'dashboard':'account')}</span></Link>
+  </nav></>;
 }
 export async function SiteFooter(){
   const [t,contact]=await Promise.all([getTranslations(),publicContact()]);

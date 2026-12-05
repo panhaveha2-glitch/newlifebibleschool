@@ -14,6 +14,11 @@ export function isHttpsOrigin(fallbackUrl?:string){
   const origin=configuredOrigin() || fallbackUrl || '';
   return process.env.VERCEL==='1' || origin.startsWith('https:');
 }
+export function cookieFlags(https:boolean){
+  return https
+    ? {sameSite:'none' as const,secure:true,partitioned:true}
+    : {sameSite:'lax' as const,secure:false};
+}
 export function trusted(request:Request){
   return sameOrigin(request.url,request.headers.get('origin'),configuredOrigin(),connected && process.env.NODE_ENV==='production');
 }

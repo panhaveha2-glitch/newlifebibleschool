@@ -5,6 +5,7 @@ import {BookGrid,Cover} from '@/components/books/card';
 import {Workspace} from '@/components/layout/workspace';
 import {Button} from '@/components/ui/button';
 import {ActionForm} from '@/components/ui/action-form';
+import {TelegramAuthButton} from '@/components/telegram/telegram-auth-button';
 import {readingData} from '@/lib/reading';
 import {canRead,listCategories} from '@/lib/catalog';
 import {localized,type Book,type Profile} from '@/lib/types';
@@ -57,6 +58,7 @@ export async function StudentArea({profile,area}:{profile:Profile;area:string}){
     {area==='courses'&&(data.courses.length?courseList:<p className="empty">{t('noItems')}</p>)}
     {area==='profile'&&<div className="panel narrow-panel"><h2>{t('preferences')}</h2>{profile.student_id&&<p>{t('studentId')} · {profile.student_id}</p>}
       <ActionForm kind="profile"><label>{t('name')}<input name="name" defaultValue={profile.display_name} required maxLength={120}/></label><label>{t('language')}<select name="locale" defaultValue={profile.locale}><option value="en">{t('english')}</option><option value="km">{t('khmer')}</option></select></label><label>{t('theme')}<select name="theme" defaultValue={profile.theme}>{['system','light','dark'].map(key=><option key={key} value={key}>{t(key)}</option>)}</select></label></ActionForm>
+      <TelegramAuthButton mode="link" linked={Boolean(profile.telegram_user_id || profile.student_id?.startsWith('tg:'))} telegramUsername={profile.telegram_username ?? null}/>
     </div>}
   </Workspace>;
 }

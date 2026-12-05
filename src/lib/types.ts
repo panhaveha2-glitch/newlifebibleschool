@@ -14,6 +14,7 @@ export type Book = {
 export type Category = {id: string; slug: string; name_en: string; name_km: string};
 export type Profile = {
   id: string; role: Role; display_name: string; student_id: string | null;
+  telegram_user_id?: number | null; telegram_username?: string | null;
   suspended: boolean; locale: Locale; theme: 'system' | 'light' | 'dark';
 };
 export type Progress = {book_id: string; user_id: string; page: number; furthest_page: number; updated_at: string};

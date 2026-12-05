@@ -224,5 +224,18 @@
   "khmerApiNote": "កំណែខ្មែរ (គខប) បើកអានផ្ទាល់នៅលើ Bible.com (ដោយសារ YouVersion API មិនទាន់មានភាសាខ្មែរ) រីឯកំណែអង់គ្លេសខាងក្រោមអាចអានផ្ទាល់លើគេហទំព័រនេះតាម YouVersion API។",
   "poweredByYouVersion": "ផ្តល់ជូនតាម YouVersion Platform",
   "bibleLoadError": "មិនអាចផ្ទុកជំពូកនេះពី YouVersion បានភ្លាមទេ។ អ្នកអាចចុចអានជាភាសាខ្មែរ (គខប) លើ Bible.com បាន។",
-  "bibleKeyMissing": "សូមបើកអានព្រះគម្ពីរខ្មែរ (គខប) ផ្ទាល់នៅលើ Bible.com។"
+  "bibleKeyMissing": "សូមបើកអានព្រះគម្ពីរខ្មែរ (គខប) ផ្ទាល់នៅលើ Bible.com។",
+  "telegramMiniApp": "កម្មវិធី Telegram Mini App",
+  "continueTelegram": "បន្តជាមួយ Telegram",
+  "continueTelegramAs": "បន្តជា {name}",
+  "telegramQuickCopy": "ចូលប្រើប្រាស់ដោយសុវត្ថិភាពតាមគណនី Telegram របស់អ្នកដោយចុចតែម្តង។",
+  "telegramOrOther": "ឬចូលដោយប្រើគណនីសាលា",
+  "telegramConnectTitle": "គណនី Telegram",
+  "telegramConnectCopy": "ភ្ជាប់គណនី Telegram របស់អ្នក ដើម្បីចូលអានដោយចុចតែម្តង និងរក្សាទុកសៀវភៅ និងវឌ្ឍនភាពទាំងអស់។",
+  "linkTelegram": "ភ្ជាប់គណនី Telegram",
+  "telegramLinked": "បានភ្ជាប់គណនី Telegram រួចរាល់។",
+  "telegramAlreadyLinked": "គណនី Telegram នេះត្រូវបានភ្ជាប់ជាមួយអ្នកប្រើប្រាស់ផ្សេងរួចហើយ។",
+  "telegramInvalid": "ការផ្ទៀងផ្ទាត់ Telegram បរាជ័យ។ សូមបើកកម្មវិធីឡើងវិញពី @NewLifeBibleSchoolBot។",
+  "telegramAuthUnavailable": "ការចូលតាម Telegram មិនទាន់បានកំណត់នៅលើម៉ាស៊ីនមេទេ។ អ្នកនៅតែអាចចូលប្រើខាងក្រោមបាន។",
+  "account": "គណនី"
 }
