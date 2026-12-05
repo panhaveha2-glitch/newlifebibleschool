@@ -210,7 +210,7 @@ progress::-moz-progress-bar{background:#dca12b}
 .role-picker{border:0;margin:1.05rem 0 0;padding:0}
 .role-picker legend{font-size:.9rem;font-weight:600;margin-bottom:.38rem;padding:0}
 .role-picker>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
-.role-picker .button{width:100%;padding-inline:.45rem;white-space:normal;text-align:center}
+.role-picker .button{width:100%;padding-inline:.35rem;white-space:normal;text-align:center;font-size:clamp(.74rem,3vw,.89rem);overflow-wrap:anywhere}
 .link-button{background:none;border:0;padding:0;font:inherit;color:var(--green2);text-decoration:underline;text-underline-offset:.16em}
 .auth-links{margin-top:.9rem}
 .auth-links a,.auth-card>a,.restriction a{color:var(--green2);text-decoration:underline;text-underline-offset:.16em}
