@@ -15,7 +15,7 @@ export const metadata:Metadata={title:{default:'New Life Bible School · Digital
   description:'Bible School textbooks, course materials, and Christian educational resources.',
   applicationName:'NLBS Library',manifest:'/manifest.webmanifest',icons:{icon:'/icons/icon-192.png',apple:'/icons/apple.png'},
   appleWebApp:{capable:true,statusBarStyle:'default'}};
-export const viewport:Viewport={themeColor:'#153d32',width:'device-width',initialScale:1,viewportFit:'cover'};
+export const viewport:Viewport={themeColor:'#010f36',width:'device-width',initialScale:1,viewportFit:'cover'};
 export default async function RootLayout({children}:{children:React.ReactNode}){
   const [locale,t,jar]=await Promise.all([getLocale(),getTranslations(),cookies()]);
   const theme=jar.get('nlbs_theme')?.value;

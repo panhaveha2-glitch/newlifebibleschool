@@ -12,9 +12,9 @@
 .workspace-header .mobile-portal{display:none}
 .workspace-section{margin-top:1.65rem}
 .workspace-section h2,.panel h2{font-size:clamp(1.28rem,2.6vw,1.65rem);margin:0 0 .8rem}
-.student-welcome{padding:clamp(1.2rem,3vw,2rem);border-radius:.72rem;background:#153d32;color:#ebeee4;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center}
+.student-welcome{padding:clamp(1.2rem,3vw,2rem);border-radius:.72rem;background:linear-gradient(135deg,#010f36,#0e245c);color:#eef2fa;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center}
 .student-welcome h2,.student-welcome h3{color:#fff8e8;margin:0 0 .45rem}
-.student-welcome p{color:#d5e2d8}
+.student-welcome p{color:#d3dcf0}
 .resume-card{display:grid;grid-template-columns:58px 1fr;gap:.75rem;align-items:center;background:#ffffff12;padding:.7rem .85rem;border-radius:.5rem;min-width:min(240px,100%)}
 .resume-card p{margin:0 0 .4rem;font-size:.85rem}
 .resume-card h3{font-size:1rem}
@@ -80,7 +80,7 @@
 .reader-panel .muted{font-size:.83rem;margin-top:.6rem}
 .thumb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem}
 .thumb-grid button{display:grid;justify-items:center;place-content:center;gap:.35rem;border:1px solid var(--line);border-radius:.38rem;padding:.25rem;background:var(--tint)}
-.thumb-grid button.is-current{outline:2px solid #a98848;outline-offset:-2px}
+.thumb-grid button.is-current{outline:2px solid #dca12b;outline-offset:-2px}
 .reader-canvas-area{background:var(--tint);overflow:auto;flex:1;min-width:0;overscroll-behavior:contain}
 .pdf-pages{min-width:max-content}
 .pdf-paper{display:flex;justify-content:center;align-items:start;padding:.75rem 12px}

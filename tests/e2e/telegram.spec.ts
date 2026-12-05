@@ -192,7 +192,7 @@ test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, au
   expect(homeTg.backVisible).toBe(false);
   expect(homeTg.safeTop).toBe('24px');
   expect(homeTg.safeBottom).toBe('20px');
-  expect(homeTg.headerColor).toBe('#151e2b');
+  expect(homeTg.headerColor).toBe('#0a1430');
 
   // Navigate to login and verify BackButton is shown + one-tap Telegram auth button works
   await page.goto('/login?next=%2Fread%2Ffoundations-of-faith');

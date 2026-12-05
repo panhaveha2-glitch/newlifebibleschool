@@ -66,9 +66,9 @@ function applyTelegramChrome(tg: TelegramWebApp): void {
     (!root.dataset.theme && tg.colorScheme === 'dark');
 
   try {
-    tg.setHeaderColor?.(dark ? '#151e2b' : '#153d32');
-    tg.setBackgroundColor?.(dark ? '#111827' : '#faf8f3');
-    tg.setBottomBarColor?.(dark ? '#151e2b' : '#fffdf9');
+    tg.setHeaderColor?.(dark ? '#0a1430' : '#010f36');
+    tg.setBackgroundColor?.(dark ? '#050b1d' : '#f8f9fc');
+    tg.setBottomBarColor?.(dark ? '#0a1430' : '#ffffff');
   } catch {
     // Older Telegram clients ignore unsupported color setters.
   }

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {BookOpen,Menu,LogIn,LayoutDashboard,LibraryBig,Home,User} from 'lucide-react';
 import {getTranslations} from 'next-intl/server';
@@ -8,7 +9,7 @@ import {LocaleToggle,ThemeToggle} from './controls';
 
 export async function Brand(){
   const t=await getTranslations();
-  return <Link href="/" className="brand"><span className="brand-mark"><BookOpen size={25} strokeWidth={1.6}/></span><span><strong>{t('brand')}</strong><small>{t('libraryBrand')}</small></span></Link>;
+  return <Link href="/" className="brand"><span className="brand-mark"><Image src="/images/logo.png" alt="" width={44} height={44} priority/></span><span><strong>{t('brand')}</strong><small>{t('libraryBrand')}</small></span></Link>;
 }
 export async function SiteHeader({section}:{section?:string}){
   const [t,profile]=await Promise.all([getTranslations(),currentProfile()]);
