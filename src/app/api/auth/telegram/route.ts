@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {cookies} from 'next/headers';
 import {z} from 'zod';
-import {api, cookieFlags, isHttpsOrigin, privateHeaders, rate, trusted} from '@/lib/auth/request';
+import {api,privateHeaders,rate,requestCookieFlags,trusted} from '@/lib/auth/request';
 import {currentProfile} from '@/lib/auth/session';
 import {demo, demoEnabled, demoToken} from '@/lib/demo';
 import {connected, service, supabase} from '@/lib/supabase/server';
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   const displayName = formatTelegramDisplayName(tgUser);
   const preferredLocale = tgUser.language_code?.toLowerCase().startsWith('km') ? 'km' : 'en';
   const jar = await cookies();
-  const flags = cookieFlags(isHttpsOrigin(request.url));
+  const flags = await requestCookieFlags(request);
 
   try {
     if (!connected) {

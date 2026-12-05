@@ -11,8 +11,10 @@ import {
   shouldLoadTelegramSdk,
 } from '@/lib/telegram/client';
 import type {TelegramUser, TelegramWebApp} from '@/lib/telegram/types';
+import {safeNextPath} from '@/lib/validation/security';
 
 export type HapticStyle = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'error';
+export type TelegramAuthStatus = 'idle' | 'authenticating' | 'authenticated' | 'error';
 
 export type TelegramContextValue = {
   ready: boolean;
@@ -21,6 +23,8 @@ export type TelegramContextValue = {
   colorScheme: 'light' | 'dark' | null;
   initData: string;
   user: TelegramUser | null;
+  authStatus: TelegramAuthStatus;
+  authError: string | null;
   haptic: (style?: HapticStyle) => void;
   openExternal: (url: string) => void;
 };
@@ -32,6 +36,8 @@ const defaultContext: TelegramContextValue = {
   colorScheme: null,
   initData: '',
   user: null,
+  authStatus: 'idle',
+  authError: null,
   haptic: () => {},
   openExternal: url => {
     if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
@@ -40,6 +46,7 @@ const defaultContext: TelegramContextValue = {
 
 const TelegramContext = createContext<TelegramContextValue>(defaultContext);
 const TELEGRAM_SDK_SRC = 'https://telegram.org/js/telegram-web-app.js';
+export const TELEGRAM_SIGNED_OUT_KEY = 'nlbs_tg_signed_out';
 
 export function useTelegram(): TelegramContextValue {
   return useContext(TelegramContext);
@@ -49,10 +56,22 @@ function hasCookie(name: string): boolean {
   return typeof document !== 'undefined' && document.cookie.split(';').some(part => part.trim().startsWith(name + '='));
 }
 
+function isFramedWindow(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 function clientCookieSuffix(): string {
-  return typeof location !== 'undefined' && location.protocol === 'https:'
+  if (typeof location === 'undefined' || location.protocol !== 'https:') {
+    return '; Path=/; Max-Age=31536000; SameSite=Lax';
+  }
+  return isFramedWindow()
     ? '; Path=/; Max-Age=31536000; SameSite=None; Secure; Partitioned'
-    : '; Path=/; Max-Age=31536000; SameSite=Lax';
+    : '; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
 }
 
 function isSafeHexColor(value?: string): value is string {
@@ -103,7 +122,8 @@ function applyTelegramThemeVars(tg: TelegramWebApp): void {
 
 function applyTelegramViewport(tg: TelegramWebApp): void {
   const root = document.documentElement;
-  if (typeof tg.viewportStableHeight === 'number' && tg.viewportStableHeight > 0) {
+  // Never write a collapsed 0px height; only apply valid expanded viewport heights.
+  if (typeof tg.viewportStableHeight === 'number' && tg.viewportStableHeight >= 320) {
     root.style.setProperty('--tg-viewport-stable-height', `${Math.round(tg.viewportStableHeight)}px`);
   }
   const safe = tg.safeAreaInset;
@@ -120,7 +140,13 @@ function applyTelegramViewport(tg: TelegramWebApp): void {
   }
 }
 
-export function TelegramProvider({children}: {children: React.ReactNode}) {
+export function TelegramProvider({
+  initialAuthenticated = false,
+  children,
+}: {
+  initialAuthenticated?: boolean;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [state, setState] = useState<{
@@ -130,6 +156,8 @@ export function TelegramProvider({children}: {children: React.ReactNode}) {
     colorScheme: 'light' | 'dark' | null;
     initData: string;
     user: TelegramUser | null;
+    authStatus: TelegramAuthStatus;
+    authError: string | null;
   }>({
     ready: true,
     isTelegram: false,
@@ -137,11 +165,14 @@ export function TelegramProvider({children}: {children: React.ReactNode}) {
     colorScheme: null,
     initData: '',
     user: null,
+    authStatus: initialAuthenticated ? 'authenticated' : 'idle',
+    authError: null,
   });
 
   const initializedRef = useRef(false);
   const startHandledRef = useRef(false);
   const localeSyncedRef = useRef(false);
+  const autoAuthAttemptedRef = useRef(false);
   const pathnameRef = useRef(pathname);
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -190,14 +221,15 @@ export function TelegramProvider({children}: {children: React.ReactNode}) {
       }
     }
 
-    setState({
+    setState(prev => ({
+      ...prev,
       ready: true,
       isTelegram: true,
       platform: tg.platform || 'telegram',
       colorScheme: tg.colorScheme === 'dark' ? 'dark' : 'light',
       initData: tg.initData || '',
       user: tg.initDataUnsafe?.user ?? null,
-    });
+    }));
   }, [router]);
 
   useEffect(() => {
@@ -221,6 +253,68 @@ export function TelegramProvider({children}: {children: React.ReactNode}) {
     document.head.appendChild(script);
     return () => script.removeEventListener('load', syncTelegram);
   }, [syncTelegram]);
+
+  // Secure automatic Telegram authentication on Mini App launch when unauthenticated.
+  useEffect(() => {
+    if (!state.isTelegram || !state.initData || initialAuthenticated || autoAuthAttemptedRef.current) {
+      return;
+    }
+    try {
+      if (window.sessionStorage.getItem(TELEGRAM_SIGNED_OUT_KEY) === '1') return;
+    } catch {
+      // Ignore storage access restrictions.
+    }
+
+    let cancelled = false;
+
+    const runAutoAuth = async () => {
+      if (cancelled || autoAuthAttemptedRef.current) return;
+      autoAuthAttemptedRef.current = true;
+      setState(prev => ({...prev, authStatus: 'authenticating', authError: null}));
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const requestedNext = safeNextPath(params.get('next')) ?? undefined;
+        const headers: Record<string, string> = {'Content-Type': 'application/json'};
+        if (isFramedWindow()) headers['X-NLBS-Embedded'] = '1';
+
+        const response = await fetch('/api/auth/telegram', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            mode: 'login',
+            initData: state.initData,
+            ...(requestedNext ? {next: requestedNext} : {}),
+          }),
+        });
+        const result = (await response.json().catch(() => ({}))) as {path?: string; code?: string};
+        if (cancelled) return;
+
+        if (response.ok && result.path) {
+          setState(prev => ({...prev, authStatus: 'authenticated', authError: null}));
+          if (pathnameRef.current === '/login') {
+            window.location.assign(new URL(requestedNext ?? result.path, window.location.origin).href);
+          } else {
+            router.refresh();
+          }
+          return;
+        }
+        setState(prev => ({...prev, authStatus: 'error', authError: result.code || 'failed'}));
+      } catch {
+        if (!cancelled) {
+          setState(prev => ({...prev, authStatus: 'error', authError: 'failed'}));
+        }
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      void runAutoAuth();
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [initialAuthenticated, router, state.initData, state.isTelegram]);
 
   useEffect(() => {
     if (!state.isTelegram) return;

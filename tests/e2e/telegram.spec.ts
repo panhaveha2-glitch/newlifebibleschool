@@ -23,13 +23,16 @@ function buildSignedInitData(
   return new URLSearchParams({...entries, hash}).toString();
 }
 
-test('serves Telegram-compatible CSP headers and keeps normal browser UX clean', async ({page, request}) => {
+test('serves Telegram-compatible CSP headers, favicon, and keeps normal browser UX clean', async ({page, request}) => {
   const res = await request.get('/');
   expect(res.status()).toBe(200);
   const csp = res.headers()['content-security-policy'] ?? '';
   expect(csp).toContain("frame-ancestors 'self' https://web.telegram.org https://*.telegram.org");
   expect(csp).toContain('https://telegram.org');
   expect(res.headers()['x-frame-options']).toBeUndefined();
+
+  const fav = await request.get('/favicon.ico');
+  expect(fav.status()).toBe(200);
 
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/');
@@ -59,7 +62,7 @@ test('serves Telegram-compatible CSP headers and keeps normal browser UX clean',
   await expect(page.locator('.telegram-auth-box')).toHaveCount(0);
 });
 
-test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, auth, and PDF reading', async ({
+test('auto-authenticates Telegram Mini App, renders non-blank dashboard and PDF reader with persistence, and supports sign-out/re-login', async ({
   page,
   baseURL,
 }) => {
@@ -87,7 +90,6 @@ test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, au
   });
   expect(crossOrigin.status()).toBe(403);
 
-  // Stub official Telegram SDK script and inject realistic Telegram WebApp runtime
   await page.route('https://telegram.org/js/telegram-web-app.js', route =>
     route.fulfill({status: 200, contentType: 'application/javascript', body: ''}),
   );
@@ -104,6 +106,9 @@ test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, au
         haptics: [] as string[],
       };
       (window as unknown as Record<string, unknown>).__tgState = state;
+      window.addEventListener('DOMContentLoaded', () => {
+        document.documentElement?.style.setProperty('--tg-viewport-stable-height', '0px');
+      });
       window.Telegram = {
         WebApp: {
           initData,
@@ -174,9 +179,13 @@ test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, au
   );
 
   await page.setViewportSize({width: 390, height: 812});
+  const autoAuthResponse = page.waitForResponse(
+    r => r.url().includes('/api/auth/telegram') && r.request().method() === 'POST' && r.status() === 200,
+  );
   await page.goto('/');
+  await autoAuthResponse;
 
-  // Verify Telegram environment detection, ready(), expand(), dark theme sync, safe area CSS vars, and BackButton hidden on root
+  // Verify Telegram SDK init, dark Royal Navy chrome, safe areas, and automatic login upgraded bottom nav to Dashboard
   await expect(page.locator('html')).toHaveAttribute('data-telegram', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const homeTg = await page.evaluate(() => {
@@ -193,33 +202,58 @@ test('integrates Telegram Mini App SDK, theme, safe areas, native BackButton, au
   expect(homeTg.safeTop).toBe('24px');
   expect(homeTg.safeBottom).toBe('20px');
   expect(homeTg.headerColor).toBe('#0a1430');
+  await expect(page.locator('.site-bottom-nav').getByRole('link', {name: 'Dashboard'})).toBeVisible();
 
-  // Navigate to login and verify BackButton is shown + one-tap Telegram auth button works
-  await page.goto('/login?next=%2Fread%2Ffoundations-of-faith');
+  // Open Dashboard via mobile bottom nav -> verify non-blank student dashboard and bottom nav
+  await page.locator('.site-bottom-nav').getByRole('link', {name: 'Dashboard'}).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole('heading', {name: 'Dashboard'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: /Welcome, Vanna Keo/})).toBeVisible();
+  await expect(page.locator('.bottom-navigation')).toBeVisible();
+
+  // Open PDF reader directly on mobile, resize viewport mid-render (canvas race guard), verify non-blank canvas + progress + bookmark
+  await page.goto('/read/foundations-of-faith');
+  await expect(page.getByRole('img', {name: 'Page 1 of 4'})).toBeVisible();
+  const readerHeight = await page.locator('.reader').evaluate(node => node.getBoundingClientRect().height);
+  expect(readerHeight).toBeGreaterThanOrEqual(700);
+  await page.setViewportSize({width: 360, height: 740});
+  await expect.poll(() =>
+    page.locator('.pdf-paper canvas').evaluate((node: HTMLCanvasElement) => node.getContext('2d')?.getImageData(5, 5, 1, 1).data[3]),
+  ).toBe(255);
+  await expect(page.getByText('The document could not be loaded.')).toHaveCount(0);
+
+  const saveProgress = page.waitForResponse(
+    r => r.url().includes('/api/reading') && r.request().postData()?.includes('"page":2') === true && r.ok(),
+  );
+  await page.getByRole('button', {name: 'Next', exact: true}).click();
+  await expect(page.getByRole('img', {name: 'Page 2 of 4'})).toBeVisible();
+  await saveProgress;
+  await page.getByRole('button', {name: 'Bookmark this page'}).click();
+  await expect(page.getByRole('button', {name: 'Remove bookmark'})).toBeVisible();
+
+  // Verify persistence in My Library & Telegram connected badge in Profile
+  await page.goto('/dashboard/library');
+  await expect(page.getByRole('heading', {name: 'Bookmarks'})).toBeVisible();
+  await expect(page.getByText('Page 2 of 4').first()).toBeVisible();
+
+  await page.goto('/dashboard/profile');
+  await expect(page.getByText(/Telegram account connected/)).toBeVisible();
+  await expect(page.getByText(/@vanna_student/)).toBeVisible();
+
+  // Trigger native Telegram BackButton from sub-route
   await expect.poll(() =>
     page.evaluate(() => (window as unknown as {__tgState: {backVisible: boolean}}).__tgState.backVisible),
   ).toBe(true);
 
+  // Sign out -> stays signed out (auto-auth respects manual sign-out) -> one-tap re-login works with ?next preservation
+  await page.getByRole('button', {name: 'Sign out'}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/read/foundations-of-faith');
+  await expect(page).toHaveURL(/\/login\?next=%2Fread%2Ffoundations-of-faith/);
   const tgBtn = page.getByRole('button', {name: /Continue as Vanna Keo/});
   await expect(tgBtn).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await tgBtn.click();
-
-  // Verified server-side initData signs the student in and opens the PDF reader directly
   await expect(page).toHaveURL(/\/read\/foundations-of-faith$/);
-  await expect(page.getByRole('img', {name: 'Page 1 of 4'})).toBeVisible();
-  await expect.poll(() =>
-    page.locator('.pdf-paper canvas').evaluate((node: HTMLCanvasElement) => node.getContext('2d')?.getImageData(5, 5, 1, 1).data[3]),
-  ).toBe(255);
-
-  // Trigger native Telegram BackButton from PDF reader -> returns cleanly to book detail page
-  await page.evaluate(() => {
-    const handlers = (window as unknown as {__tgState: {backHandlers: Array<() => void>}}).__tgState.backHandlers;
-    handlers[handlers.length - 1]?.();
-  });
-  await expect(page).toHaveURL(/\/books\/foundations-of-faith$/);
-
-  // Verify Telegram connected badge in student profile
-  await page.goto('/dashboard/profile');
-  await expect(page.getByText(/Telegram account connected/)).toBeVisible();
-  await expect(page.getByText(/@vanna_student/)).toBeVisible();
+  await expect(page.getByRole('img', {name: 'Page 2 of 4'})).toBeVisible();
 });

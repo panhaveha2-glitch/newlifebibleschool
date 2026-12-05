@@ -5,10 +5,14 @@ import {useLocale,useTranslations} from 'next-intl';
 import {Globe2,Moon,Sun} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 
+function isFramed(){
+  try{return window.self!==window.top;}catch{return true;}
+}
 function clientCookieSuffix(){
-  return location.protocol==='https:'
+  if(location.protocol!=='https:') return '; Path=/; Max-Age=31536000; SameSite=Lax';
+  return isFramed()
     ? '; Path=/; Max-Age=31536000; SameSite=None; Secure; Partitioned'
-    : '; Path=/; Max-Age=31536000; SameSite=Lax';
+    : '; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
 }
 
 export function LocaleToggle(){

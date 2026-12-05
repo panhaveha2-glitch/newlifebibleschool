@@ -226,6 +226,7 @@
   "bibleLoadError": "មិនអាចផ្ទុកជំពូកនេះពី YouVersion បានភ្លាមទេ។ អ្នកអាចចុចអានជាភាសាខ្មែរ (គខប) លើ Bible.com បាន។",
   "bibleKeyMissing": "សូមបើកអានព្រះគម្ពីរខ្មែរ (គខប) ផ្ទាល់នៅលើ Bible.com។",
   "telegramMiniApp": "កម្មវិធី Telegram Mini App",
+  "signingInTelegram": "កំពុងចូលប្រើតាម Telegram…",
   "continueTelegram": "បន្តជាមួយ Telegram",
   "continueTelegramAs": "បន្តជា {name}",
   "telegramQuickCopy": "ចូលប្រើប្រាស់ដោយសុវត្ថិភាពតាមគណនី Telegram របស់អ្នកដោយចុចតែម្តង។",

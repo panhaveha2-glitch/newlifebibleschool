@@ -1,5 +1,6 @@
 import {createHmac} from 'node:crypto';
 import {describe,expect,it} from 'vitest';
+import {cookieFlags,isEmbeddedRequest} from '../../src/lib/auth/cookies';
 import {BIBLE_BOOKS,khmerBibleComUrl,parseYouVersionHtml} from '../../src/lib/bible-books';
 import {detectTelegramWebApp,formatTelegramDisplayName,resolveBackTarget,resolveStartParamPath} from '../../src/lib/telegram/client';
 import {verifyTelegramInitData} from '../../src/lib/telegram/init-data';
@@ -137,5 +138,15 @@ describe('request validation',()=>{
     expect(resolveBackTarget('/books/foundations-of-faith')).toBe('/library');
     expect(resolveBackTarget('/bible')).toBe('/');
     expect(formatTelegramDisplayName({first_name:'Dara',last_name:'Sok'})).toBe('Dara Sok');
+  });
+  it('chooses Lax cookies for top-level browsers/mobile WebViews and Partitioned None cookies only for cross-site iframes',()=>{
+    const makeHeaders=(map:Record<string,string>)=>({get:(k:string)=>map[k.toLowerCase()]??null});
+    expect(isEmbeddedRequest(makeHeaders({'sec-fetch-dest':'document','sec-fetch-site':'none'}),false)).toBe(false);
+    expect(isEmbeddedRequest(makeHeaders({'sec-fetch-dest':'iframe','sec-fetch-site':'cross-site'}),false)).toBe(true);
+    expect(isEmbeddedRequest(makeHeaders({'x-nlbs-embedded':'1'}),false)).toBe(true);
+    expect(isEmbeddedRequest(makeHeaders({}),true)).toBe(true);
+    expect(cookieFlags(false,true)).toEqual({sameSite:'lax',secure:false});
+    expect(cookieFlags(true,false)).toEqual({sameSite:'lax',secure:true});
+    expect(cookieFlags(true,true)).toEqual({sameSite:'none',secure:true,partitioned:true});
   });
 });

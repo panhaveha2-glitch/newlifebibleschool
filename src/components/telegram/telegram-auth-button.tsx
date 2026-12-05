@@ -5,8 +5,16 @@ import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {CheckCircle2, Send} from 'lucide-react';
 import {Button} from '@/components/ui/button';
-import {useTelegram} from '@/components/telegram/telegram-provider';
+import {TELEGRAM_SIGNED_OUT_KEY, useTelegram} from '@/components/telegram/telegram-provider';
 import {formatTelegramDisplayName} from '@/lib/telegram/client';
+
+function embeddedHeader(): Record<string, string> {
+  try {
+    return window.self !== window.top ? {'X-NLBS-Embedded': '1'} : {};
+  } catch {
+    return {'X-NLBS-Embedded': '1'};
+  }
+}
 
 export function TelegramAuthButton({
   mode,
@@ -21,7 +29,7 @@ export function TelegramAuthButton({
 }) {
   const t = useTranslations();
   const router = useRouter();
-  const {isTelegram, initData, user, haptic} = useTelegram();
+  const {isTelegram, initData, user, authStatus, authError, haptic} = useTelegram();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{code: string; ok: boolean} | null>(null);
   const [isLinked, setIsLinked] = useState(linked);
@@ -30,15 +38,25 @@ export function TelegramAuthButton({
   if (!isTelegram || !initData) return null;
 
   const displayName = user ? formatTelegramDisplayName(user) : '';
+  const autoSigningIn = mode === 'login' && authStatus === 'authenticating';
+  const displayedNotice =
+    notice ?? (mode === 'login' && authStatus === 'error' && authError ? {code: authError, ok: false} : null);
 
   async function run() {
     setBusy(true);
     setNotice(null);
     haptic('light');
     try {
+      if (mode === 'login') {
+        try {
+          window.sessionStorage.removeItem(TELEGRAM_SIGNED_OUT_KEY);
+        } catch {
+          // Ignore restricted storage.
+        }
+      }
       const response = await fetch('/api/auth/telegram', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...embeddedHeader()},
         body: JSON.stringify({mode, initData, ...(next ? {next} : {})}),
       });
       const result = (await response.json().catch(() => ({}))) as {
@@ -48,8 +66,7 @@ export function TelegramAuthButton({
       };
       if (mode === 'login' && response.ok && result.path) {
         haptic('success');
-        router.replace(result.path);
-        router.refresh();
+        window.location.assign(new URL(result.path, window.location.origin).href);
         return;
       }
       if (mode === 'link' && response.ok) {
@@ -109,14 +126,24 @@ export function TelegramAuthButton({
         <Send size={14} />
         {t('telegramMiniApp')}
       </p>
-      <p className="muted">{t('telegramQuickCopy')}</p>
-      <Button type="button" variant="gold" className="telegram-auth-cta" disabled={busy} onClick={() => void run()}>
+      <p className="muted">{autoSigningIn ? t('signingInTelegram') : t('telegramQuickCopy')}</p>
+      <Button
+        type="button"
+        variant="gold"
+        className="telegram-auth-cta"
+        disabled={busy || autoSigningIn}
+        onClick={() => void run()}
+      >
         <Send size={16} />
-        {busy ? t('loading') : displayName ? t('continueTelegramAs', {name: displayName}) : t('continueTelegram')}
+        {busy || autoSigningIn
+          ? t('signingInTelegram')
+          : displayName
+            ? t('continueTelegramAs', {name: displayName})
+            : t('continueTelegram')}
       </Button>
-      {notice && (
-        <p role="alert" className={notice.ok ? 'form-success' : 'form-error'}>
-          {t(notice.code)}
+      {displayedNotice && (
+        <p role="alert" className={displayedNotice.ok ? 'form-success' : 'form-error'}>
+          {t(displayedNotice.code)}
         </p>
       )}
       <p className="telegram-auth-divider">

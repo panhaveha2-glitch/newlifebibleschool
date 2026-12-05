@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {getTranslations} from 'next-intl/server';
-import {BookOpen,BookMarked,GraduationCap,Home,User,Users,Settings,LayoutDashboard,Bell,Tags,School,Shield} from 'lucide-react';
+import {BookOpen,BookMarked,BookText,GraduationCap,Home,User,Users,Settings,LayoutDashboard,Bell,Tags,School,Shield} from 'lucide-react';
 import {SignOut} from '@/components/auth/auth-form';
 import {Brand} from './site';
 import {LocaleToggle,ThemeToggle} from './controls';
@@ -11,6 +11,10 @@ const personal=[
   {href:'/dashboard/library',label:'myLibrary',icon:BookMarked},{href:'/dashboard/courses',label:'courses',icon:GraduationCap},
   {href:'/dashboard/profile',label:'profile',icon:User}
 ];
+const sidebarPersonal=[
+  ...personal,
+  {href:'/bible',label:'bible',icon:BookText}
+];
 const staff=[
   {href:'/admin',label:'overview',icon:LayoutDashboard},{href:'/admin/books',label:'books',icon:BookOpen},
   {href:'/admin/categories',label:'categories',icon:Tags},{href:'/admin/people',label:'people',icon:Users},
@@ -20,7 +24,7 @@ const staff=[
 
 export async function Workspace({profile,current,admin=false,children}:{profile:Profile;current:string;admin?:boolean;children:React.ReactNode}){
   const t=await getTranslations();
-  const links=admin?staff:personal;
+  const links=admin?staff:sidebarPersonal;
   const portal=profile.role==='admin'?{href:admin?'/dashboard':'/admin',label:admin?'dashboard':'adminPortal',icon:Shield}:
     profile.role==='teacher'?{href:'/teacher',label:'teacherPortal',icon:School}:null;
   return <div className={'workspace'+(admin?' staff-workspace':'')}>

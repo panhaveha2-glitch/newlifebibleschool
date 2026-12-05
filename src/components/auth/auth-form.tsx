@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import {useRouter} from 'next/navigation';
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useForm} from 'react-hook-form';
@@ -8,10 +7,15 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {z} from 'zod';
 import {Button} from '@/components/ui/button';
 import {TelegramAuthButton} from '@/components/telegram/telegram-auth-button';
+import {TELEGRAM_SIGNED_OUT_KEY} from '@/components/telegram/telegram-provider';
 import {normalizePhone,password} from '@/lib/validation/security';
 
+function embeddedHeader():Record<string,string>{
+  try{return window.self!==window.top?{'X-NLBS-Embedded':'1'}:{};}catch{return {'X-NLBS-Embedded':'1'};}
+}
+
 export function AuthForm({mode,connected,demo,error,next}:{mode:'login'|'forgot'|'reset';connected:boolean;demo?:boolean;error?:string;next?:string}){
-  const t=useTranslations(),router=useRouter();
+  const t=useTranslations();
   const [notice,setNotice]=useState(error??'');
   const [busy,setBusy]=useState(false);
   const [portal,setPortal]=useState<'student'|'teacher'|'admin'>('student');
@@ -33,9 +37,9 @@ export function AuthForm({mode,connected,demo,error,next}:{mode:'login'|'forgot'
   async function submit(payload:Record<string,string|undefined>){
     setBusy(true);setNotice('');
     try{
-      const response=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const response=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json',...embeddedHeader()},body:JSON.stringify(payload)});
       const result=await response.json();
-      if(result.path){router.replace(result.path);router.refresh();}
+      if(result.path){window.location.assign(new URL(result.path,window.location.origin).href);return;}
       else setNotice(result.code || 'failed');
     }catch{setNotice('failed');}finally{setBusy(false);}
   }
@@ -67,12 +71,14 @@ export function AuthForm({mode,connected,demo,error,next}:{mode:'login'|'forgot'
   </>;
 }
 export function SignOut(){
-  const t=useTranslations(),router=useRouter();
+  const t=useTranslations();
   const [issue,setIssue]=useState(false);
   return <><Button size="small" variant="outline" onClick={async()=>{
-    try{const result=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"mode":"logout"}'});
+    try{
+      try{window.sessionStorage.setItem(TELEGRAM_SIGNED_OUT_KEY,'1');}catch{/* Ignore storage restrictions. */}
+      const result=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json',...embeddedHeader()},body:'{"mode":"logout"}'});
       if(!result.ok) throw new Error();
-      router.replace('/');router.refresh();
+      window.location.assign(new URL('/',window.location.origin).href);
     }catch{setIssue(true);}
   }}>{t('logout')}</Button>{issue&&<small role="alert">{t('failed')}</small>}</>;
 }

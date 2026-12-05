@@ -226,6 +226,7 @@
   "bibleLoadError": "Could not load this chapter from YouVersion right now. You can read it directly on Bible.com.",
   "bibleKeyMissing": "Configure YOUVERSION_APP_KEY to enable inline Scripture reading, or open the Khmer Bible (គខប) on Bible.com.",
   "telegramMiniApp": "Telegram Mini App",
+  "signingInTelegram": "Signing in with Telegram…",
   "continueTelegram": "Continue with Telegram",
   "continueTelegramAs": "Continue as {name}",
   "telegramQuickCopy": "Sign in securely using your Telegram account with one tap.",

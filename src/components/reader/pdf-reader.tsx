@@ -57,7 +57,7 @@ export function PdfReader({book,slug,title,initial,initialMarks,download}:{book:
       const pdf=await import('pdfjs-dist/legacy/build/pdf.mjs');
       if(dead) return;
       pdf.GlobalWorkerOptions.workerSrc='/pdfjs/worker.mjs';
-      const task=pdf.getDocument({url,cMapUrl:'/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/pdfjs/standard_fonts/',wasmUrl:'/pdfjs/wasm/',disableAutoFetch:true,disableStream:true,rangeChunkSize:131072,isEvalSupported:false});
+      const task=pdf.getDocument({url,withCredentials:true,cMapUrl:'/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/pdfjs/standard_fonts/',wasmUrl:'/pdfjs/wasm/',disableAutoFetch:true,disableStream:true,rangeChunkSize:131072,isEvalSupported:false});
       destroy=()=>{void task.destroy().catch(()=>{});};
       const document=await task.promise;
       const first=await document.getPage(1);
@@ -71,9 +71,15 @@ export function PdfReader({book,slug,title,initial,initialMarks,download}:{book:
   useEffect(()=>{
     const node=viewer.current;
     if(!node) return;
-    const resize=new ResizeObserver(()=>setSize({width:node.clientWidth,height:node.clientHeight}));
+    const measure=()=>{
+      if(node.clientWidth>0 && node.clientHeight>0){
+        setSize(prev=>prev.width===node.clientWidth && prev.height===node.clientHeight ? prev : {width:node.clientWidth,height:node.clientHeight});
+      }
+    };
+    const frame=window.requestAnimationFrame(measure);
+    const resize=new ResizeObserver(measure);
     resize.observe(node);
-    return ()=>resize.disconnect();
+    return ()=>{window.cancelAnimationFrame(frame);resize.disconnect();};
   },[]);
 
   const keepPage=useCallback((value:number)=>{
