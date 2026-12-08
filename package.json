@@ -17,6 +17,7 @@
     "assets": "node scripts/assets.mjs",
     "postinstall": "node scripts/assets.mjs",
     "migrate:books": "node scripts/migrate-local-books.mjs",
+    "telegram:setup": "node scripts/setup-telegram-bot.mjs",
     "verify:deploy": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {

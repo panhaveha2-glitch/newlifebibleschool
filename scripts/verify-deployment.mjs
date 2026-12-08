@@ -207,6 +207,19 @@ async function checkLiveUrl(baseUrl) {
   if (csrf.status === 403) pass('CSRF Origin check on /api/auth', '403 Forbidden for untrusted origin');
   else fail('CSRF Origin check on /api/auth', `Expected 403, got ${csrf.status}`);
 
+  // Telegram webhook rejects anonymous/unauthenticated requests
+  const tgWebhook = await fetch(`${baseUrl}/api/telegram/webhook`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({update_id: 1}),
+    cache: 'no-store',
+  });
+  if (tgWebhook.status === 401 || tgWebhook.status === 503) {
+    pass('POST /api/telegram/webhook without secret', `Rejected (${tgWebhook.status})`);
+  } else {
+    fail('POST /api/telegram/webhook without secret', `Expected 401 or 503, got ${tgWebhook.status}`);
+  }
+
   // Demo login disabled check (only enforced on non-loopback production URLs)
   const parsedBase = new URL(baseUrl);
   if (!['localhost', '127.0.0.1'].includes(parsedBase.hostname)) {

@@ -303,3 +303,9 @@ Verify each workflow on **Desktop**, **iPhone (Safari)**, **Android (Chrome)**, 
 - **Weekly:** Check `/admin` Overview audit activity and Vercel deployment/error logs; confirm student invitations deliver cleanly.
 - **Monthly:** Run `npm audit --omit=dev` and apply security updates via PR; verify Supabase Storage & egress usage; verify backup archive integrity.
 - **Per Semester:** Create new academic year/semester/classes in `/admin/courses`, enroll incoming students, archive graduated/inactive accounts by suspending them in `/admin/people`, and rotate `SUPABASE_SERVICE_ROLE_KEY` if staff with infrastructure access changes.
+
+---
+
+## 11. Telegram Bot & Mini App (`@NewLifeBibleSchoolBot`)
+
+For complete setup, environment variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME`), Supabase session migration (`20261208000000_telegram_bot.sql`), and live webhook registration instructions, see [docs/TELEGRAM_BOT.md](docs/TELEGRAM_BOT.md).

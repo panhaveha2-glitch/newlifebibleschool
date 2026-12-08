@@ -53,4 +53,4 @@ export async function proxy(request:NextRequest) {
   response.headers.set('Cache-Control','private, no-store');
   return response;
 }
-export const config={matcher:['/((?!_next/static|_next/image|api/health|images/|icons/|pdfjs/|offline.html|sw.js|manifest.webmanifest|favicon.ico).*)']};
+export const config={matcher:['/((?!_next/static|_next/image|api/health|api/telegram/webhook|images/|icons/|pdfjs/|offline.html|sw.js|manifest.webmanifest|favicon.ico).*)']};

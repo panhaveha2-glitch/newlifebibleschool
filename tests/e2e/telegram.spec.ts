@@ -90,6 +90,27 @@ test('auto-authenticates Telegram Mini App, renders non-blank dashboard and PDF 
   });
   expect(crossOrigin.status()).toBe(403);
 
+  // Verify Telegram Bot webhook HTTP method and secret enforcement
+  const webhookGet = await page.request.get('/api/telegram/webhook');
+  expect(webhookGet.status()).toBe(405);
+
+  const webhookNoSecret = await page.request.post('/api/telegram/webhook', {
+    data: {update_id: 1001},
+  });
+  expect(webhookNoSecret.status()).toBe(401);
+
+  const webhookWrongSecret = await page.request.post('/api/telegram/webhook', {
+    headers: {'X-Telegram-Bot-Api-Secret-Token': 'wrong_secret_value'},
+    data: {update_id: 1001},
+  });
+  expect(webhookWrongSecret.status()).toBe(401);
+
+  const webhookBadPayload = await page.request.post('/api/telegram/webhook', {
+    headers: {'X-Telegram-Bot-Api-Secret-Token': 'test_local_playwright_webhook_secret_123456'},
+    data: {not_an_update: true},
+  });
+  expect(webhookBadPayload.status()).toBe(400);
+
   await page.route('https://telegram.org/js/telegram-web-app.js', route =>
     route.fulfill({status: 200, contentType: 'application/javascript', body: ''}),
   );

@@ -148,4 +148,24 @@ describe('migrations under PostgreSQL row-level security',()=>{
     expect((await db.query('select telegram_user_id,telegram_username from public.profiles where id=$1',[student])).rows)
       .toEqual([{telegram_user_id:987654321,telegram_username:'student_tg'}]);
   });
+  it('isolates telegram_bot_sessions to service_role while denying anon and authenticated access',async()=>{
+    await session(null,async()=>{
+      await expect(db.query('select * from public.telegram_bot_sessions')).rejects.toThrow(/permission denied/i);
+      await expect(db.query('insert into public.telegram_bot_sessions(telegram_user_id,chat_id) values(111,111)')).rejects.toThrow(/permission denied/i);
+    });
+    await session(student,async()=>{
+      await expect(db.query('select * from public.telegram_bot_sessions')).rejects.toThrow(/permission denied/i);
+      await expect(db.query('insert into public.telegram_bot_sessions(telegram_user_id,chat_id) values(111,111)')).rejects.toThrow(/permission denied/i);
+    });
+    await db.exec('set role service_role');
+    try{
+      await db.query("insert into public.telegram_bot_sessions(telegram_user_id,chat_id,locale,pending_action) values(555000111,555000111,'km','search')");
+      const res=await db.query('select locale,pending_action from public.telegram_bot_sessions where telegram_user_id=$1',[555000111]);
+      expect(res.rows).toEqual([{locale:'km',pending_action:'search'}]);
+      await db.query("update public.telegram_bot_sessions set locale='en',pending_action=null where telegram_user_id=$1",[555000111]);
+      const updated=await db.query('select locale,pending_action from public.telegram_bot_sessions where telegram_user_id=$1',[555000111]);
+      expect(updated.rows).toEqual([{locale:'en',pending_action:null}]);
+      await db.query('delete from public.telegram_bot_sessions where telegram_user_id=$1',[555000111]);
+    }finally{await db.exec('reset role');}
+  });
 });
