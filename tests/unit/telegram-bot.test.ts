@@ -5,6 +5,7 @@ vi.mock('server-only', () => ({}));
 import {createTelegramBotClient, stripButtonStyles} from '../../src/lib/telegram/bot-api';
 import {handleTelegramUpdate} from '../../src/lib/telegram/bot-handler';
 import {REPLY_BUTTONS} from '../../src/lib/telegram/bot-messages';
+import {configureTelegramBot} from '../../src/lib/telegram/bot-setup';
 import {
   telegramUpdateSchema,
   type BotAnnouncementItem,
@@ -566,5 +567,72 @@ describe('Telegram bot security, commands, inline menus, and workflows', () => {
       resize_keyboard: true,
     });
     expect(stripped.keyboard[0][0]).toEqual({text: 'Library'});
+  });
+
+  it('configures Telegram bot commands, menu button, and webhook via configureTelegramBot without exposing secrets', async () => {
+    const calls: Array<{method: string; body: unknown}> = [];
+    const botToken = '123456:SECRET_TEST_BOT_TOKEN_VALUE';
+    const webhookSecret = 'super_secret_webhook_token_123456';
+
+    const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = url.split('/').pop() ?? '';
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({method, body});
+      if (method === 'getMe') {
+        return new Response(JSON.stringify({ok: true, result: {username: 'NewLifeBibleSchoolBot'}}), {status: 200});
+      }
+      if (method === 'getWebhookInfo') {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            result: {url: 'https://newlifebibleschool.vercel.app/api/telegram/webhook', pending_update_count: 0},
+          }),
+          {status: 200},
+        );
+      }
+      return new Response(JSON.stringify({ok: true, result: true}), {status: 200});
+    });
+
+    const result = await configureTelegramBot({
+      botToken,
+      webhookSecret,
+      appOrigin: 'https://newlifebibleschool.vercel.app/',
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    expect(calls.map(c => c.method)).toEqual([
+      'getMe',
+      'setMyCommands',
+      'setMyCommands',
+      'setChatMenuButton',
+      'setWebhook',
+      'getWebhookInfo',
+    ]);
+    expect(calls[4].body).toEqual({
+      url: 'https://newlifebibleschool.vercel.app/api/telegram/webhook',
+      secret_token: webhookSecret,
+      allowed_updates: ['message', 'callback_query'],
+      drop_pending_updates: false,
+    });
+    expect(result).toEqual({
+      ok: true,
+      botUsername: 'NewLifeBibleSchoolBot',
+      webhookUrl: 'https://newlifebibleschool.vercel.app/api/telegram/webhook',
+      pendingUpdateCount: 0,
+      lastErrorMessage: null,
+      commandsCount: {en: 13, km: 13},
+    });
+    expect(JSON.stringify(result)).not.toContain(botToken);
+    expect(JSON.stringify(result)).not.toContain(webhookSecret);
+
+    await expect(
+      configureTelegramBot({
+        botToken,
+        webhookSecret,
+        appOrigin: 'http://localhost:3000',
+        fetchImpl: mockFetch as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow(/https:\/\//);
   });
 });

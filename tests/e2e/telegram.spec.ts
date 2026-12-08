@@ -111,6 +111,13 @@ test('auto-authenticates Telegram Mini App, renders non-blank dashboard and PDF 
   });
   expect(webhookBadPayload.status()).toBe(400);
 
+  // Verify Telegram Bot setup endpoint HTTP method and authentication enforcement
+  const setupGet = await page.request.get('/api/telegram/setup');
+  expect(setupGet.status()).toBe(405);
+
+  const setupNoAuth = await page.request.post('/api/telegram/setup');
+  expect(setupNoAuth.status()).toBe(401);
+
   await page.route('https://telegram.org/js/telegram-web-app.js', route =>
     route.fulfill({status: 200, contentType: 'application/javascript', body: ''}),
   );

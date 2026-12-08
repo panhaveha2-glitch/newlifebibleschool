@@ -62,9 +62,12 @@ Configure these in **Vercel → Project → Settings → Environment Variables**
    npm run telegram:setup -- --dry-run
    ```
 5. **Register Live Webhook, Commands & Mini App Menu Button:**
-   ```powershell
-   node --env-file=tmp/.env.cloud scripts/setup-telegram-bot.mjs --apply
-   ```
+   - **Option A — Using local env file:**
+     ```powershell
+     node --env-file=tmp/.env.cloud scripts/setup-telegram-bot.mjs --apply
+     ```
+   - **Option B — Using Vercel server-side credentials (`POST /api/telegram/setup`):**
+     When `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are stored only in Vercel, call `POST https://<APP_ORIGIN>/api/telegram/setup` authenticated either with `X-Telegram-Bot-Api-Secret-Token: <TELEGRAM_WEBHOOK_SECRET>` or as a signed-in admin session (`trusted` same-origin).
 6. **Verify Webhook Status:**
    ```powershell
    node --env-file=tmp/.env.cloud scripts/setup-telegram-bot.mjs --status
